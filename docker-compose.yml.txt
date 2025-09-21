@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # ============= WEB APPLICATION CONTAINER ==================
+  app:
+    # Replace with your actual image (WAR deployed inside Tomcat or Spring Boot image)
+    image: your_dockerhub_username/universal-webapp:latest
+    container_name: universal-webapp
+    ports:
+      - "8080:8080"  # Change host port if needed (e.g. 7007, 7078)
+    depends_on:
+      - postgresdb
+      - mongodb
+      - mysqldb
+    environment:
+      # Environment variables for DB connection (adjust as per project)
+      - POSTGRES_HOST=postgresdb
+      - POSTGRES_DB=food_db
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - MYSQL_HOST=mysqldb
+      - MYSQL_DATABASE=hospital_db
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=root
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+
+  # ============= POSTGRES DATABASE ==================
+  postgresdb:
+    image: postgres:14
+    container_name: postgresdb
+    environment:
+      POSTGRES_DB: food_db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # ============= MYSQL DATABASE ==================
+  mysqldb:
+    image: mysql:8
+    container_name: mysqldb
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hospital_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # ============= MONGODB ==================
+  mongodb:
+    image: mongo:4.4
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  # ============= OPTIONAL: STANDALONE TOMCAT ==================
+  tomcat-server:
+    image: tomcat:9.0-jre11-openjdk-slim
+    container_name: tomcat-server
+    ports:
+      - "8086:8080"
+    volumes:
+      # Mount WARs here if you want external Tomcat separate from app image
+      - ./target:/usr/local/tomcat/webapps
+
+volumes:
+  postgres_data:
+  mysql_data:
+  mongodb_data:
